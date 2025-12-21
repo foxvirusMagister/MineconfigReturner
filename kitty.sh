@@ -8,7 +8,7 @@ kitty=$(which kitty > /dev/zero; echo $?)
 
 function copykt() {
         echo "Копируем файл конфигурации kitty в $kitty_conf"
-        cp "./fastfetch.conf" $fastfetch_conf
+        cp "./kitty.conf" $kitty_conf
 }
 
 if [[ -f "$kitty_conf" && $kitty = 0 && $jbmNerd = 0 ]];
