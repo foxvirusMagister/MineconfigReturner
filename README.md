@@ -49,3 +49,56 @@ Neovim: некоторые конфигурации (включая bootstrap la
 Перед изменением каждый перезаписываемый файл или каталог репозитория сохраняется в `${XDG_STATE_HOME:-~/.local/state}/mineconfigreturner/repo-backups/<дата-время>/`. Каталоги копируются объединением: существующие файлы перезаписываются, новые добавляются, лишние файлы репозитория автоматически не удаляются. Если источник (файл или каталог) в системе отсутствует, компонент пропускается.
 
 Вместе `script.sh` и `updateConfigs.sh` образуют пару: первый разворачивает шаблоны на новой машине, второй сохраняет текущее состояние конфигов обратно в репозиторий.
+
+## Установка приложений (`installPackages.sh`)
+
+`installPackages.sh` ставит приложения из списка в самом скрипте — по отдельности, несколько сразу или все. Работает на Arch Linux (pacman, для AUR — yay или paru). Скрипт не удаляет пакеты и не меняет системные настройки, только ставит отсутствующее.
+
+```bash
+./installPackages.sh          # меню, введите номера через пробел/запятую
+./installPackages.sh 1 9      # сразу выбранные номера
+./installPackages.sh a        # все сразу
+```
+
+Перед установкой показывается план: уже установленные пакеты пропускаются. В конце — проверка через `pacman -Q`, при неудаче скрипт завершается с кодом 1.
+
+Состав списка:
+
+| № | Приложение | Пакет | Источник |
+|---|---|---|---|
+| 1 | mpv | mpv | repo |
+| 2 | Firefox | firefox | repo |
+| 3 | Kdenlive | kdenlive | repo |
+| 4 | Strawberry | strawberry | repo |
+| 5 | OBS Studio | obs-studio | repo |
+| 6 | IDA (просмотр фото) | fbida | repo |
+| 7 | Inkscape | inkscape | repo |
+| 8 | LibreOffice | libreoffice-fresh | repo |
+| 9 | LocalSend | localsend-bin | aur |
+| 10 | Thunderbird | thunderbird | repo |
+| 11 | Telegram | telegram-desktop | repo |
+| 12 | qBittorrent | qbittorrent | repo |
+| 13 | Obsidian | obsidian | repo |
+| 14 | Atril | atril | repo |
+| 15 | DBeaver | dbeaver | repo |
+| 16 | Neovim | neovim | repo |
+| 17 | Kitty | kitty | repo |
+| 18 | btop++ | btop | repo |
+| 19 | VS Code (OSS) | code | repo |
+| 20 | PyCharm Community | pycharm-community-edition | repo |
+
+Для AUR нужен хелпер, но ставить его вручную не обязательно: если `yay`/`paru` нет, скрипт сам поставит `yay-bin` (`pacman -S --needed base-devel git`, затем `makepkg -si` из AUR). AUR-пакеты собираются локально и не запускаются от root.
+
+### Как добавить своё приложение
+
+1. Найдите имя пакета: `pacman -Si имя` (официальный репозиторий) или `yay -Ss запрос` (AUR). В AUR берите `-bin`-вариант, если он есть: ставится быстрее.
+2. Откройте `installPackages.sh` и добавьте строку в массив `APPS` в формате `"Подпись|имя-пакета|источник"`:
+   ```bash
+   "GIMP|gimp|repo"
+   "Spotify|spotify|aur"
+   ```
+   Подпись видна в меню, `repo`/`aur` выбирает pacman или хелпер.
+3. Проверьте: `bash -n installPackages.sh`, затем `./installPackages.sh <номер>` и ответьте `n` на вопрос об установке. Пункт должен появиться в меню с пометкой «установлено» или без неё.
+4. Проверьте установку на деле: `./installPackages.sh <номер>` → `y`.
+
+Ничего больше менять не нужно: нумерация, пропуск установленных и итоговая проверка считаются автоматически. Порядок строк = порядок пунктов меню, поэтому вставляйте новую строку в логичное место, а не только в конец.
