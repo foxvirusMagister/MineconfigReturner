@@ -68,13 +68,14 @@ MineconfigReturner — выберите, что восстанавливать:
   6) Git (~/.gitconfig; без credentials)
   7) mpv (~/.config/mpv)
   8) GTK 3/4 (~/.config/gtk-*)
+  9) MIME-ассоциации (~/.config/mimeapps.list)
   a) Все доступные компоненты
   q) Выход
 MENU
   read -r -p 'Выбор (можно перечислить, например 1 2): ' choice || exit 0
   case "${choice,,}" in
     q|выход) exit 0 ;;
-    a|все) selected=(fastfetch kitty openbox nvim vim git mpv gtk); break ;;
+    a|все) selected=(fastfetch kitty openbox nvim vim git mpv gtk mimeapps); break ;;
     *)
       selected=()
       for item in $choice; do
@@ -87,6 +88,7 @@ MENU
           6) selected+=(git) ;;
           7) selected+=(mpv) ;;
           8) selected+=(gtk) ;;
+          9) selected+=(mimeapps) ;;
           *) echo "Неизвестный пункт: $item"; selected=(); break ;;
         esac
       done
@@ -127,6 +129,9 @@ for component in "${selected[@]}"; do
     gtk)
       if [[ ! -d "$ROOT_DIR/gtk" ]]; then echo '  GTK: пропуск — нет шаблонов gtk/.'; continue; fi
       ready+=(gtk); echo '  GTK 3/4: готов.' ;;
+    mimeapps)
+      if [[ ! -r "$ROOT_DIR/mimeapps.list" ]]; then echo '  MIME: пропуск — нет шаблона mimeapps.list.'; continue; fi
+      ready+=(mimeapps); echo '  MIME-ассоциации: готов.' ;;
   esac
 done
 
@@ -157,6 +162,7 @@ for component in "${ready[@]}"; do
     git) install_file "$ROOT_DIR/gitconfig" "$HOME/.gitconfig" || failures=$((failures + 1)) ;;
     mpv) install_tree "$ROOT_DIR/mpv" "$HOME/.config/mpv" || failures=$((failures + 1)) ;;
     gtk) install_tree "$ROOT_DIR/gtk" "$HOME/.config" || failures=$((failures + 1)) ;;
+    mimeapps) install_file "$ROOT_DIR/mimeapps.list" "$HOME/.config/mimeapps.list" || failures=$((failures + 1)) ;;
   esac
 done
 
